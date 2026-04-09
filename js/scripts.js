@@ -19,6 +19,9 @@ async function getData() {
       if (document.getElementById("basket-content")) {
         loadBasket();
       }
+      if(document.getElementById("order-text")) {
+        loadConfirmationPage();
+      }
     });
 }
 
@@ -146,6 +149,8 @@ function loadBasket() {
   document.getElementById("basket-content").innerHTML = output;
 
   document.getElementById("total-price").innerHTML = `Totalt Pris:  ${(sumValue).toFixed(2)}$`;
+
+  localStorage.setItem("konstnad", `Totalt Pris:  ${(sumValue).toFixed(2)}$`);
 }
 
 function deleteItem(id){
@@ -194,3 +199,128 @@ function alterAmount(id, action) {
   loadBasket();
 }
 
+if (document.getElementById("basket-form")) {
+  document.getElementById("order").addEventListener("click", (e) => {
+    e.preventDefault();
+
+    const fName = document.getElementById("name");
+    const fNumber = document.getElementById("number");
+    const fEmail = document.getElementById("email");
+    const fStreet = document.getElementById("street");
+    const pNumber = document.getElementById("postnumber");
+    const fRegion = document.getElementById("region");
+
+    const divName = document.getElementById("nameError");
+    const divNumber = document.getElementById("phoneError");
+    const divEmail = document.getElementById("emailError");
+    const divStreet = document.getElementById("streetError");
+    const divPost = document.getElementById("postError");
+    const divRegion = document.getElementById("regionError");
+
+    const phoneNumberExpression = /^[0-9()\-]{1,20}$/;
+    const phoneRegex = new RegExp(phoneNumberExpression);
+
+    const postNumberExpression = /^\d{3}\s?\d{2}$/;
+    const postRegex = new RegExp(postNumberExpression);
+
+    let isValidated = true;
+
+    if (
+      !fName.value ||
+      !fNumber.value ||
+      !fEmail.value ||
+      !fStreet.value ||
+      !pNumber.value ||
+      !fRegion.value
+    ) {
+      alert("Var god och fyll i alla fält i formuläret");
+    }
+
+    if (fName.value.length < 3 || fName.value.length > 50) {
+      inputHasError(fName, divName, "Ogiltigt Namn")
+      isValidated = false;
+    } else {
+      inputIsValid(fName);
+    }
+
+    if (!fNumber.value.match(phoneRegex)) {
+      inputHasError(fNumber, divNumber, "Telefonnummer får innehålla siffror, bindestreck och parenteser. Max 20 tecken.")
+      isValidated = false;
+    } else {
+      inputIsValid(fNumber);
+    }
+
+    if (fEmail.value.indexOf("@") == -1 || fEmail.value.length > 50) {
+      inputHasError(fEmail, divEmail, "E-postadressen måste innehålla @ och max 50 tecken")
+      isValidated = false;
+    } else {
+      inputIsValid(fEmail);
+    }
+
+    if (fStreet.value.length < 3 || fStreet.value.length > 50) {
+      inputHasError(fStreet, divStreet, "Gatuadressen måste innerhålla Minst 2 tecken och Max 50 tecken")
+      isValidated = false;
+    } else {
+      inputIsValid(fStreet);
+    }
+
+    if (!pNumber.value.match(postRegex)) {
+      inputHasError(pNumber, divPost, "Postnummer måste vara exakt 5 siffror")
+      isValidated = false;
+    } else {
+      inputIsValid(pNumber);
+    }
+
+    if (fRegion.value.length < 3 || fRegion.value.length >= 20) {
+      inputHasError(fRegion, divRegion, "Orten måste innehålla minnst 2 tecken och Max 20 tecken")
+      isValidated = false;
+    } else {
+      inputIsValid(fRegion);
+    }
+
+    if (isValidated) {
+        localStorage.setItem("namn", fName.value)
+        localStorage.setItem("address", fStreet.value)
+        localStorage.setItem("postnummer", pNumber.value)
+        localStorage.setItem("ort", fRegion.value)
+        localStorage.setItem("nummer", fNumber.value)
+        localStorage.setItem("mail", fEmail.value)
+        window.location.assign("confirmation.html");
+    }
+  });
+}
+
+function inputIsValid(input){
+  input.classList.remove("is-invalid");
+  input.classList.add("is-valid");
+}
+
+function inputHasError(inputField, errorField, errorMessage){
+  inputField.classList.add("is-invalid");
+  inputField.classList.remove("mb4");
+  errorField.innerHTML = errorMessage;
+  setTimeout(() => {errorField.innerHTML = ""; inputField.classList.add("mb-4");}, 3000);
+}
+
+
+function loadConfirmationPage(){
+    const namn = localStorage.getItem("namn")
+    const address = localStorage.getItem("address")
+    const postnummer = localStorage.getItem("postnummer")
+    const ort = localStorage.getItem("ort")
+    const nummer = localStorage.getItem("nummer")
+    const mail = localStorage.getItem("mail")
+    const kostnad = localStorage.getItem("konstnad")
+
+    document.getElementById("order-text").innerHTML = `
+        <h1 class="fw-bolder">Tack för din beställning!</h1>
+        <p class="lead fw-normal text-white mb-0">Ordernummer: #${Math.floor(Math.random() * 1000)}</p>
+        <p class="text-white">
+        Namn: ${namn} <br>
+        Address: ${address}, ${postnummer}, ${ort} <br>
+        Telefonnummer: ${nummer} <br>
+        Email: ${mail} <br>
+        Kostnad: ${kostnad} <br>  
+        </p>`;
+    localStorage.clear();
+}
